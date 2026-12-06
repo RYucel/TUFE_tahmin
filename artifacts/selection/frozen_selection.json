@@ -23,7 +23,7 @@
     "Ridge_wtum",
     "SARIMA_w60"
   ],
-  "frozen_at": "2026-11-06T07:03:35.527795+00:00",
+  "frozen_at": "2026-12-06T07:03:59.348799+00:00",
   "notes": "Seçim yalnızca geliştirme doğrulaması skorlarıyla yapılmıştır. Nihai holdout bu aşamada hiç kullanılmamıştır.",
   "frozen_extra": {
     "kazanan_yapilandirma": {

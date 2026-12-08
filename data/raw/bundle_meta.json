@@ -5,7 +5,7 @@
       "url": "https://kktc-tufe-api.stevevaius.workers.dev/api/openapi.json",
       "status": "ok",
       "http_code": 200,
-      "fetched_at": "2026-11-06T06:55:22.352137+00:00",
+      "fetched_at": "2026-12-06T06:54:47.489239+00:00",
       "sha256": "a1a862fc6db6739cf2486eb8e4278b0e1bbe2d8cc00474e37e3f85e66351d932",
       "n_bytes": 17567,
       "cache_path": "/home/user/TUFE_tahmin/data/raw/openapi.json",
@@ -16,9 +16,9 @@
       "url": "https://kktc-tufe-api.stevevaius.workers.dev/api/v1/meta",
       "status": "ok",
       "http_code": 200,
-      "fetched_at": "2026-11-06T06:55:22.857163+00:00",
-      "sha256": "4bd7919b7541e787fa496429503a5d80c831ce0292007cf55c0488d1e413b72a",
-      "n_bytes": 2002,
+      "fetched_at": "2026-12-06T06:54:47.921699+00:00",
+      "sha256": "72670d2731d344db50ace24325ff428ec310517aa3c5d09db71baccf9134e37c",
+      "n_bytes": 2011,
       "cache_path": "/home/user/TUFE_tahmin/data/raw/meta.json",
       "detail": ""
     },
@@ -27,9 +27,9 @@
       "url": "https://kktc-tufe-api.stevevaius.workers.dev/api/v1/tufe",
       "status": "ok",
       "http_code": 200,
-      "fetched_at": "2026-11-06T06:55:23.334643+00:00",
-      "sha256": "045f30fa4bcd6a6a0dfece7c4a125391df7ad4dd0766d8deb507199379332971",
-      "n_bytes": 77492,
+      "fetched_at": "2026-12-06T06:54:48.423162+00:00",
+      "sha256": "9290e93309eccfab11583fe3cfe20d01b9c2395e85fd54e68884503784f0c1e1",
+      "n_bytes": 77626,
       "cache_path": "/home/user/TUFE_tahmin/data/raw/tufe_0.json",
       "detail": ""
     },
@@ -38,9 +38,9 @@
       "url": "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/GRETL_TUFE.csv",
       "status": "ok",
       "http_code": 200,
-      "fetched_at": "2026-11-06T06:55:24.174681+00:00",
-      "sha256": "4f8338a9032ea1ded1f97d0479b9b15e45c57ee4de99828b3312efb44b34435d",
-      "n_bytes": 580271,
+      "fetched_at": "2026-12-06T06:54:49.441021+00:00",
+      "sha256": "2113d73e09116cfeb69bdc01f4f223afb4831aca85bdeef1c6cb3e39c7089112",
+      "n_bytes": 584930,
       "cache_path": "/home/user/TUFE_tahmin/data/raw/GRETL_TUFE.csv",
       "detail": ""
     }
@@ -48,17 +48,17 @@
   "api_meta": {
     "success": true,
     "meta": {
-      "lastChecked": "2026-11-06T00:52:30.686Z",
-      "lastChanged": "2026-11-06T00:52:30.686Z",
-      "latestHeadline": "Tüketici Fiyat Endeksi - Ekim 2026",
-      "latestNewsUrl": "https://istatistik.gov.ct.tr/HABERLER/t252ketici-fiyat-endeksi-ekim-2026",
-      "latestPubDate": "Thu, 05 Nov 2026 11:38:00 GMT",
-      "archiveUrl": "https://istatistik.gov.ct.tr/Portals/39/TUFE_ARSIV_YUZDE_EKIM_2026_WEB.xls",
-      "recordCount": 596,
+      "lastChecked": "2026-12-05T02:19:06.976Z",
+      "lastChanged": "2026-12-05T02:19:06.976Z",
+      "latestHeadline": "Tüketici Fiyat Endeksi - Kasım 2026",
+      "latestNewsUrl": "https://istatistik.gov.ct.tr/HABERLER/t252ketici-fiyat-endeksi-kas%c4%b1m-2026",
+      "latestPubDate": "Fri, 04 Dec 2026 11:31:00 GMT",
+      "archiveUrl": "https://istatistik.gov.ct.tr/Portals/39/TUFE_ARSIV_YUZDE_KASIM_2026_WEB.xls",
+      "recordCount": 597,
       "startPeriod": "1977-03",
-      "endPeriod": "2026-10",
+      "endPeriod": "2026-11",
       "dataSource": "kktc_tufe veri deposu (github.com/RYucel/kktc_tufe)",
-      "latestAvailablePeriod": "2026-10",
+      "latestAvailablePeriod": "2026-11",
       "officialSource": "KKTC Başbakanlık İstatistik Kurumu",
       "tufeSourceUrl": "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/docs/data/tufe.json",
       "itemsCsvSourceUrl": "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/GRETL_TUFE.csv",
@@ -68,10 +68,10 @@
       "license": "MIT - Açık Kaynak",
       "itemPrices": {
         "totalItems": 520,
-        "totalMonths": 141,
+        "totalMonths": 142,
         "startPeriod": "2015-01",
-        "endPeriod": "2026-09",
-        "generatedAt": "2026-10-06T07:34:29.607Z",
+        "endPeriod": "2026-10",
+        "generatedAt": "2026-11-06T08:33:53.407Z",
         "source": "KKTC Başbakanlık İstatistik Kurumu - Tüketici Fiyatları Endeksi Madde Fiyatları"
       },
       "minimumWage": {
@@ -80,16 +80,16 @@
         "currentSince": "2026-07",
         "currentAmount": 70893,
         "currency": "TRY",
-        "seriesEnd": "2026-10",
+        "seriesEnd": "2026-11",
         "source": "KKTC Calisma ve Sosyal Guvenlik Bakanligi asgari ucret kararlari",
         "note": "Brüt asgari ücret. Nominal tutarlar elle güncellenir; reel değerler API'nin TÜFE serisinden hesaplanır."
       },
       "dataFreshness": {
         "status": "pending",
-        "tufeEnd": "2026-10",
-        "itemsEnd": "2026-09",
+        "tufeEnd": "2026-11",
+        "itemsEnd": "2026-10",
         "itemsLagMonths": 1,
-        "note": "Genel TÜFE 2026-10 dönemine geçti, sepet madde fiyatları 2026-09 döneminde. Yeni GRETL_TUFE.csv kaynak depoya yüklendiğinde kapanır: https://github.com/RYucel/kktc_tufe"
+        "note": "Genel TÜFE 2026-11 dönemine geçti, sepet madde fiyatları 2026-10 döneminde. Yeni GRETL_TUFE.csv kaynak depoya yüklendiğinde kapanır: https://github.com/RYucel/kktc_tufe"
       }
     }
   },
@@ -112,7 +112,7 @@
     "/api/v1/wage/real",
     "/health"
   ],
-  "cutoff": "2026-10",
+  "cutoff": "2026-11",
   "provenance": "api",
-  "written_at": "2026-11-06T06:55:24.265596+00:00"
+  "written_at": "2026-12-06T06:54:49.541641+00:00"
 }

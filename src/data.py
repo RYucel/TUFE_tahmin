@@ -445,9 +445,10 @@ def audit(bundle: DataBundle, cfg: dict) -> pd.DataFrame:
             okk = (str(it.index.min()) == exp["items_first"]
                    and str(it.index.max()) == exp["items_last"]
                    and it.shape[0] == exp["items_n_months"])
-        else:   # farklı bülten: yalnızca sepetin kesime kadar uzandığı denetlenir
+        else:   # farklı bülten: sepetin kesime (ya da bir ay öncesine) uzandığı denetlenir;
+                # sepet bülteni zaman zaman ana seriden bir ay geriden yayımlanır
             okk = (str(it.index.min()) == exp["items_first"]
-                   and it.index.max() == m.index.max())
+                   and it.index.max() >= m.index.max() - 1)
             exp = {**exp, "items_last": str(m.index.max()),
                    "items_n_months": (m.index.max() - pd.Period(exp["items_first"], freq="M")).n + 1}
         add("Sepet dönem kontrolü", "GEÇTİ" if okk else "UYARI",

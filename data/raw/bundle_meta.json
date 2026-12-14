@@ -5,43 +5,43 @@
       "url": "https://kktc-tufe-api.stevevaius.workers.dev/api/openapi.json",
       "status": "blocked",
       "http_code": null,
-      "fetched_at": "2026-10-06T08:37:56.233574+00:00",
+      "fetched_at": "2026-12-14T08:49:53.024242+00:00",
       "sha256": "",
       "n_bytes": 0,
       "cache_path": "",
-      "detail": "ProxyError: HTTPSConnectionPool(host='kktc-tufe-api.stevevaius.workers.dev', port=443): Max retries exceeded with url: /api/openapi.json (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden')))"
+      "detail": "ProxyError: HTTPSConnectionPool(host='kktc-tufe-api.stevevaius.workers.dev', port=443): Max retries exceeded with url: /api/openapi.json (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))"
     },
     {
       "name": "meta",
       "url": "https://kktc-tufe-api.stevevaius.workers.dev/api/v1/meta",
       "status": "blocked",
       "http_code": null,
-      "fetched_at": "2026-10-06T08:37:56.490445+00:00",
+      "fetched_at": "2026-12-14T08:49:53.063872+00:00",
       "sha256": "",
       "n_bytes": 0,
       "cache_path": "",
-      "detail": "ProxyError: HTTPSConnectionPool(host='kktc-tufe-api.stevevaius.workers.dev', port=443): Max retries exceeded with url: /api/v1/meta (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden')))"
+      "detail": "ProxyError: HTTPSConnectionPool(host='kktc-tufe-api.stevevaius.workers.dev', port=443): Max retries exceeded with url: /api/v1/meta (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))"
     },
     {
       "name": "tufe[offset=0]",
       "url": "https://kktc-tufe-api.stevevaius.workers.dev/api/v1/tufe",
       "status": "blocked",
       "http_code": null,
-      "fetched_at": "2026-10-06T08:37:56.779782+00:00",
+      "fetched_at": "2026-12-14T08:49:53.088674+00:00",
       "sha256": "",
       "n_bytes": 0,
       "cache_path": "",
-      "detail": "ProxyError: HTTPSConnectionPool(host='kktc-tufe-api.stevevaius.workers.dev', port=443): Max retries exceeded with url: /api/v1/tufe?limit=1000&offset=0&sort=asc (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden')))"
+      "detail": "ProxyError: HTTPSConnectionPool(host='kktc-tufe-api.stevevaius.workers.dev', port=443): Max retries exceeded with url: /api/v1/tufe?limit=1000&offset=0&sort=asc (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))"
     },
     {
       "name": "upstream_monthly",
       "url": "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/docs/data/tufe.json",
       "status": "ok",
       "http_code": 200,
-      "fetched_at": "2026-10-06T08:37:57.178161+00:00",
-      "sha256": "ab578568bb02671e97dba2114d7fb13987ed397805691060a8c0d7022d542ec7",
-      "n_bytes": 75042,
-      "cache_path": "/home/user/TUFE_tahmin/data/raw/tufe_upstream.json",
+      "fetched_at": "2026-12-14T08:49:53.207350+00:00",
+      "sha256": "47faaa7bc1c282b7b89970b518b5e77d06dfaa7ffc299c00bb5a1be6a0adb2d7",
+      "n_bytes": 75302,
+      "cache_path": "/home/claude/TUFE_tahmin/data/raw/tufe_upstream.json",
       "detail": ""
     },
     {
@@ -49,16 +49,16 @@
       "url": "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/GRETL_TUFE.csv",
       "status": "ok",
       "http_code": 200,
-      "fetched_at": "2026-10-06T08:37:57.694550+00:00",
-      "sha256": "4f8338a9032ea1ded1f97d0479b9b15e45c57ee4de99828b3312efb44b34435d",
-      "n_bytes": 580271,
-      "cache_path": "/home/user/TUFE_tahmin/data/raw/GRETL_TUFE.csv",
+      "fetched_at": "2026-12-14T08:49:53.697065+00:00",
+      "sha256": "da931d3a8262ca64917e7bb7d63f712e418a9f36402d3015e90b8ac1cc737926",
+      "n_bytes": 589457,
+      "cache_path": "/home/claude/TUFE_tahmin/data/raw/GRETL_TUFE.csv",
       "detail": ""
     }
   ],
   "api_meta": null,
   "api_openapi_endpoints": [],
-  "cutoff": "2026-09",
+  "cutoff": "2026-11",
   "provenance": "upstream",
-  "written_at": "2026-10-06T08:37:57.949967+00:00"
+  "written_at": "2026-12-14T08:49:53.840764+00:00"
 }

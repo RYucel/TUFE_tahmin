@@ -45,7 +45,7 @@ SON_N_BASLANGIC = 40
 TIMESFM_CALISTIR = False
 TIMESFM_CTX = [512]
 TIMESFM_SEPET_VARYANTI = False
-VERI_KESIMI = "2026-08"
+VERI_KESIMI = ""   # otomatik: en son yayımlanan ay
 UFUK = 12
 REPO_URL = ""; REPO_BRANCH = ""
 print("DRY-RUN ayarları")

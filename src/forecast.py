@@ -86,7 +86,7 @@ def period_summaries(z: pd.Series, z_path: np.ndarray, cutoff: pd.Period,
          "donem": f"{periods[0]} → {periods[11]}"},
     ]
 
-    # Temmuz–Aralık 2026 (2. dönem): Tem+Ağu gerçekleşme, Eyl–Ara tahmin
+    # Temmuz–Aralık (2. dönem): Temmuz→kesim gerçekleşme, kalan aylar tahmin
     jul = pd.Period(year=cutoff.year, month=7, freq="M")
     seg_real = z[(z.index >= jul) & (z.index <= cutoff)]
     n_real = len(seg_real)
@@ -96,7 +96,7 @@ def period_summaries(z: pd.Series, z_path: np.ndarray, cutoff: pd.Period,
                      "tanim": f"{n_real} ay gerçekleşme + {k} ay tahmin",
                      "deger_pct": val, "donem": f"{jul} → {dec}"})
 
-    # Ocak–Haziran 2027 (1. dönem, tamamen tahmin)
+    # Ocak–Haziran gelecek yıl (1. dönem, tamamen tahmin)
     nxt = cutoff.year + 1
     jan, jun = pd.Period(year=nxt, month=1, freq="M"), pd.Period(year=nxt, month=6, freq="M")
     seg = z_all[(z_all.index >= jan) & (z_all.index <= jun)]
@@ -106,7 +106,7 @@ def period_summaries(z: pd.Series, z_path: np.ndarray, cutoff: pd.Period,
                      "deger_pct": compound_pct(seg.to_numpy()),
                      "donem": f"{jan} → {jun}"})
 
-    # Şubat 2027 yıllık
+    # gelecek yıl Şubat ayı yıllık
     feb = pd.Period(year=nxt, month=2, freq="M")
     win = z_all[(z_all.index > feb - 12) & (z_all.index <= feb)]
     if len(win) == 12:

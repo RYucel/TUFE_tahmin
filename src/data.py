@@ -219,13 +219,37 @@ def _items_from_csv(content: bytes) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- #
+# veri kesimi
+# --------------------------------------------------------------------------- #
+def is_auto_cutoff(value) -> bool:
+    """Kesim boş, None veya "auto"/"otomatik" ise en son yayımlanan ay kullanılır."""
+    return value is None or str(value).strip().lower() in ("", "auto", "otomatik", "son")
+
+
+def _kesimi_yaz(cfg: dict, cutoff: str) -> None:
+    """Çözülen kesimi yapılandırmaya geri yazar.
+
+    Nihai holdout'ta puanlanan son hedef ayı kesimle aynıdır; "auto" bırakılmışsa
+    ya da kesimden SONRA bir ayı gösteriyorsa kesime eşitlenir. Böylece yeni bülten
+    geldiğinde gerçekleşen her ay otomatik olarak nihai teste girer.
+    """
+    cfg["data"]["cutoff"] = cutoff
+    split = cfg.get("split", {})
+    he = split.get("holdout_end")
+    if is_auto_cutoff(he) or pd.Period(he, freq="M") > pd.Period(cutoff, freq="M"):
+        split["holdout_end"] = cutoff
+
+
+# --------------------------------------------------------------------------- #
 # ana giriş noktası
 # --------------------------------------------------------------------------- #
 def get_data(cfg: dict, refresh: bool = False) -> DataBundle:
     """Ham veriyi indirir (veya önbellekten okur) ve kesim uygular."""
     root = Path(cfg["_root"])
     raw_dir = root / cfg["data"]["raw_dir"]
-    cutoff = pd.Period(cfg["data"]["cutoff"], freq="M")
+    # "auto" / boş kesim: indirilen verideki EN SON yayımlanmış ay kullanılır.
+    otomatik = is_auto_cutoff(cfg["data"].get("cutoff"))
+    cutoff = None if otomatik else pd.Period(cfg["data"]["cutoff"], freq="M")
     bundle_path = raw_dir / "bundle_meta.json"
 
     cached_ok = (not refresh and bundle_path.exists()
@@ -239,6 +263,11 @@ def get_data(cfg: dict, refresh: bool = False) -> DataBundle:
             items = pd.read_parquet(raw_dir / "items.parquet")
             items.index = pd.PeriodIndex(items.index, freq="M")
         srcs = [SourceRecord(**s) for s in meta["sources"]]
+        if cutoff is not None and str(cutoff) != meta["cutoff"]:
+            raise RuntimeError(
+                f"Önbellekteki veri kesimi {meta['cutoff']}, istenen {cutoff}. "
+                "Veriyi yeniden indirin (refresh=True / --refresh).")
+        _kesimi_yaz(cfg, meta["cutoff"])
         return DataBundle(monthly, items, srcs, meta.get("api_meta"),
                           meta.get("api_openapi_endpoints", []), meta["cutoff"],
                           meta["provenance"])
@@ -266,6 +295,15 @@ def get_data(cfg: dict, refresh: bool = False) -> DataBundle:
             "Ana TÜFE serisi ne API'den ne de yukarı akış deposundan alınabildi. "
             "Kaynak kayıtları: " + json.dumps([s.dict() for s in sources], ensure_ascii=False)
         )
+
+    son_ay = monthly.index.max()
+    if cutoff is None:
+        cutoff = son_ay
+    elif cutoff > son_ay:
+        raise RuntimeError(
+            f"İstenen veri kesimi {cutoff}, ama kaynaktaki son yayımlanmış ay {son_ay}. "
+            "Kesimi boş bırakın (otomatik) veya yayımlanmış bir ay girin.")
+    _kesimi_yaz(cfg, str(cutoff))
 
     monthly = monthly[monthly.index <= cutoff]
     if items is not None:
@@ -367,21 +405,33 @@ def audit(bundle: DataBundle, cfg: dict) -> pd.DataFrame:
             "Farklar düzeltilmedi, olduğu gibi raporlandı.",
             round(float(diff.max()), 4))
 
-    # 6. başlangıç kontrolleri (plan aşamasında doğrulanan değerler)
-    add("Kayıt sayısı", "GEÇTİ" if len(m) == exp["n_monthly"] else "UYARI",
-        f"beklenen {exp['n_monthly']}, bulunan {len(m)}", len(m))
+    # 6. başlangıç kontrolleri (config.yaml'daki `expected` bloku, BELİRLİ bir
+    #    bültenin resmî değerleridir). Kesim o bültenin ayı değilse kontrol
+    #    yapılamaz; bu durum UYARI değil BİLGİ olarak raporlanır.
     add("Seri başlangıcı", "GEÇTİ" if str(m.index.min()) == exp["first"] else "UYARI",
         f"beklenen {exp['first']}, bulunan {m.index.min()}", str(m.index.min()))
-    add("Seri sonu (kesim)", "GEÇTİ" if str(m.index.max()) == exp["last"] else "UYARI",
-        f"beklenen {exp['last']}, bulunan {m.index.max()}", str(m.index.max()))
     last = m.iloc[-1]
-    for key, col, label in (("last_aylik", "aylikYuzde", "Son ay aylık %"),
-                            ("last_ytd", "yilBasindanYuzde", "Son ay YTD %"),
-                            ("last_yillik", "yillikYuzde", "Son ay yıllık %")):
-        got = float(last[col])
-        okk = abs(got - exp[key]) <= tol["rounding_pp"]
-        add(label, "GEÇTİ" if okk else "UYARI",
-            f"beklenen {exp[key]}, bulunan {got}", got)
+    ayni_bulten = str(m.index.max()) == exp["last"]
+    if ayni_bulten:
+        add("Kayıt sayısı", "GEÇTİ" if len(m) == exp["n_monthly"] else "UYARI",
+            f"beklenen {exp['n_monthly']}, bulunan {len(m)}", len(m))
+        add("Seri sonu (kesim)", "GEÇTİ",
+            f"beklenen {exp['last']}, bulunan {m.index.max()}", str(m.index.max()))
+        for key, col, label in (("last_aylik", "aylikYuzde", "Son ay aylık %"),
+                                ("last_ytd", "yilBasindanYuzde", "Son ay YTD %"),
+                                ("last_yillik", "yillikYuzde", "Son ay yıllık %")):
+            got = float(last[col])
+            okk = abs(got - exp[key]) <= tol["rounding_pp"]
+            add(label, "GEÇTİ" if okk else "UYARI",
+                f"beklenen {exp[key]}, bulunan {got}", got)
+    else:
+        add("Bülten kontrolü (kesim ayı)", "BİLGİ",
+            f"config.yaml'daki resmî kontrol değerleri {exp['last']} bültenine ait; "
+            f"veri kesimi {m.index.max()} olduğu için karşılaştırılmadı. Kesim ayının "
+            f"değerleri: aylık %{float(last['aylikYuzde']):.4f} · YTD "
+            f"%{float(last['yilBasindanYuzde']):.4f} · yıllık %{float(last['yillikYuzde']):.4f} "
+            f"· {len(m)} kayıt. Resmî bültenle karşılaştırıp `expected` blokunu güncelleyin.",
+            str(m.index.max()))
 
     # 7. sepet fiyatları
     if bundle.items is None:
@@ -391,9 +441,15 @@ def audit(bundle: DataBundle, cfg: dict) -> pd.DataFrame:
         add("Sepet kapsamı", "BİLGİ",
             f"{it.shape[1]} kalem × {it.shape[0]} ay ({it.index.min()}–{it.index.max()})",
             f"{it.shape[1]}x{it.shape[0]}")
-        okk = (str(it.index.min()) == exp["items_first"]
-               and str(it.index.max()) == exp["items_last"]
-               and it.shape[0] == exp["items_n_months"])
+        if exp["items_last"] == str(m.index.max()):
+            okk = (str(it.index.min()) == exp["items_first"]
+                   and str(it.index.max()) == exp["items_last"]
+                   and it.shape[0] == exp["items_n_months"])
+        else:   # farklı bülten: yalnızca sepetin kesime kadar uzandığı denetlenir
+            okk = (str(it.index.min()) == exp["items_first"]
+                   and it.index.max() == m.index.max())
+            exp = {**exp, "items_last": str(m.index.max()),
+                   "items_n_months": (m.index.max() - pd.Period(exp["items_first"], freq="M")).n + 1}
         add("Sepet dönem kontrolü", "GEÇTİ" if okk else "UYARI",
             f"beklenen {exp['items_first']}–{exp['items_last']} / {exp['items_n_months']} ay",
             f"{it.index.min()}–{it.index.max()} / {it.shape[0]}")

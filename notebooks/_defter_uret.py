@@ -1,7 +1,43 @@
 """Colab defterini üretir: notebooks/KKTC_TUFE_Tahmin_Colab.ipynb"""
 import json, pathlib, re
 
+import pandas as pd
+
 cells = []
+
+# Defterdeki SABİT metinler bu aydan üretilir. Yeni bülten yayımlandığında
+# yalnızca bu satırı güncelleyip `python notebooks/_defter_uret.py` çalıştırın.
+# (Defterin KODU kesimden bağımsızdır: AYARLAR'da VERI_KESIMI boş bırakılırsa
+#  kaynaktaki en son yayımlanmış ay otomatik kullanılır ve tüm çıktılar,
+#  başlıklar ve tablolar o aya göre üretilir.)
+KESIM = "2026-11"
+HOLDOUT_ILK_BASLANGIC = "2024-08"
+SEPET_BASLANGIC = "2015-01"
+
+_AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz",
+       "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+_AYK = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+
+def _tr(p, kisa=False):
+    return f"{(_AYK if kisa else _AY)[p.month-1]} {p.year}"
+
+_k = pd.Period(KESIM, freq="M")
+_ho = pd.Period(HOLDOUT_ILK_BASLANGIC, freq="M")
+_sepet_ay = (_k - pd.Period(SEPET_BASLANGIC, freq="M")).n + 1
+DOLDUR = {
+    "KESIM_TR": _tr(_k),
+    "BAS_TR": _tr(_k + 1),
+    "SON_TR": _tr(_k + 12),
+    "HOLDOUT_TR": f"{_tr(_ho + 1, True)} – {_tr(_k, True)}",
+    "HOLDOUT_N": str((_k - _ho).n),
+    "SEPET_CTX": str(_sepet_ay - 1),
+    "SEPET_AY": str(_sepet_ay),
+}
+
+def _doldur(metin: str) -> str:
+    for a, d in DOLDUR.items():
+        metin = metin.replace("{{" + a + "}}", d)
+    return metin
 
 # Her kod hücresinin ÜSTÜNE konacak markdown açıklaması.
 # Anahtar: kod içindeki "#@title" başlığı (form süslemesi temizlenmiş hâli).
@@ -57,10 +93,12 @@ HUCRE_ACIKLAMA = {
    "kullanılan önceden sabitlenmiş sıradır.\n\n"
    "**TimesFM sepet varyantı hakkında:** yardımcı seri 2015'te başladığı ve "
    "TimesFM `past_only_covariates` girdisini bağlamla aynı uzunlukta istediği "
-   "için bu varyantın fiili bağlamı sepet dönemine (139 ay) kırpılır. Yardımcı "
+   "için bu varyantın fiili bağlamı sepet dönemine kırpılır ({{KESIM_TR}} "
+   "kesiminde {{SEPET_CTX}} ay: {{SEPET_AY}} sepet ayı − özetlerde kaybolan 1 ay). Yardımcı "
    "verinin katkısı bağlam uzunluğu farkıyla karışmasın diye listeye **aynı kısa "
    "bağlamla çalışan tek değişkenli bir kontrol** de eklenir "
-   "(`TimesFM3_zeroshot_ctx139`). Karşılaştırma bu ikisi arasında yapılmalıdır.",
+   "(`TimesFM3_zeroshot_ctx{{SEPET_CTX}}`; sayı kesimle birlikte kendiliğinden "
+   "değişir). Karşılaştırma bu ikisi arasında yapılmalıdır.",
  "Geliştirme geriye dönük testini çalıştır": "Her başlangıç `t` için yalnızca "
    "`z[≤ t]` ile eğitilir ve 12 ay tahmin edilir. TimesFM ince ayarsız olduğu için "
    "yeniden eğitim yoktur; tüm başlangıçların bağlamları tek seferde toplu verilir — "
@@ -82,14 +120,15 @@ HUCRE_ACIKLAMA = {
  "Alt dönem dayanıklılığı": "Sonuçların tek bir döneme mi bağlı olduğunu gösterir. "
    "Bu kesitlere bakılarak **ağırlıklar değiştirilmez** — yalnızca yorum içindir.",
  "Nihai testi çalıştır": "Dondurulmuş seçim dosyası olmadan bu hücre hata verir; kapı "
-   "budur. Ağustos 2024'ten itibaren ay ay ilerlenir ve önceki test ayları sonraki "
+   "budur. Ağustos 2024 başlangıcından veri kesimine kadar ay ay ilerlenir ve önceki test ayları sonraki "
    "başlangıçların eğitiminde kullanılabilir — ama test skorlarına bakılarak hiçbir "
    "ayar değiştirilmez.",
- "Nihai test sonuçları": "Bu tablo performansı yalnızca **denetler**. 24 aylık testte "
+ "Nihai test sonuçları": "Bu tablo performansı yalnızca **denetler**. "
+   "{{HOLDOUT_N}} aylık testte ({{HOLDOUT_TR}}) "
    "iki tamamlanmış yılsonu vardır; yılsonu üstünlüğü buradan yüksek kesinlikle "
    "kanıtlanamaz. Mevsimsel-naive'in test MASE'si de tanım gereği 1 değildir.",
  "Geliştirme ↔ nihai test tutarlılığı": "İki dönemin sıralamaları ne kadar örtüşüyor? "
-   "Düşük korelasyon, tek bir 24 aylık pencerede sıralamanın ne kadar oynak "
+   "Düşük korelasyon, tek bir {{HOLDOUT_N}} aylık pencerede sıralamanın ne kadar oynak "
    "olabildiğini gösterir — seçim yine de değiştirilmez.",
  "Model farkları": "Fark aralıkları örtüşen hataları hesaba katan blok bootstrap ile "
    "üretilir (yılsonunda blok = yıl). Diebold–Mariano **destekleyicidir**: anlamsız "
@@ -103,7 +142,8 @@ HUCRE_ACIKLAMA = {
    "tüm geçmişe geçilmez.",
  "Dönem özetleri": "\"Gelecek 6 ayın bileşik enflasyonu\", \"6 ay sonra yıllık "
    "enflasyon\" ve \"takvim yarıyılı enflasyonu\" farklı büyüklüklerdir; burada ayrı "
-   "satırlarda verilir. Yılsonu, doğrulanmış **resmî** Ağustos YTD değerinden başlar.",
+   "satırlarda verilir. Yılsonu, kesim ayının doğrulanmış **resmî** YTD değerinden "
+   "başlar ({{KESIM_TR}} kesiminde yalnızca Aralık ayı tahmindir).",
  "Ana model ve iki alternatifin karşılaştırması": "Aynı dönem hedeflerinde ana model "
    "ile iki alternatifin tahminleri yan yana. Aradaki fark, tek bir sayıya ne kadar "
    "güvenilebileceği hakkında fikir verir.",
@@ -151,7 +191,7 @@ def _lines(src: str) -> list[str]:
 
 def md(src):
     cells.append({"cell_type": "markdown", "metadata": {},
-                  "source": _lines(src)})
+                  "source": _lines(_doldur(src))})
 
 def code(src, **meta):
     """Kod hücresi ekler; varsa "#@title" başlığını AYRI bir markdown hücresine taşır.
@@ -176,7 +216,7 @@ def code(src, **meta):
 
     if baslik:
         parcalar = [f"### {baslik}"]
-        aciklama = _aciklama_bul(baslik)
+        aciklama = _doldur(_aciklama_bul(baslik))
         if aciklama:
             parcalar.append(aciklama)
         md("\n\n".join(parcalar))
@@ -192,7 +232,13 @@ md(r"""
 
 # KKTC TÜFE Tahmin Sistemi — Tam Analiz ve Tahmin Defteri (Google Colab)
 
-**Veri kesimi:** Eylül 2026 · **Tahmin dönemi:** Ekim 2026 – Eylül 2027
+**Veri kesimi:** {{KESIM_TR}} (son yayımlanan bülten) · **Tahmin dönemi:** {{BAS_TR}} – {{SON_TR}}
+
+> Defter kesimden bağımsız çalışır: `AYARLAR` hücresinde `VERI_KESIMI` boş
+> bırakıldığında kaynaktaki **en son yayımlanmış ay** otomatik kullanılır; tahmin
+> dönemi, nihai test aralığı ve tüm başlık/tablolar o aya göre üretilir.
+> Yukarıdaki tarihler defterin son güncellendiği bülteni gösterir — çalıştırmadaki
+> gerçek dönemler veri hücresinin çıktısında yazar.
 
 Bu defter, depodaki üretim boru hattının (`run.py`) tamamını Colab'de çalıştırır ve
 **yerel ortamda çalıştırılamayan TimesFM 3.0'ı da karşılaştırmaya dâhil eder**
@@ -213,13 +259,13 @@ Bu defter, depodaki üretim boru hattının (`run.py`) tamamını Colab'de çal�
 | 7 | Model seçimi ve **seçimin dondurulması** |
 | 8 | Nihai holdout testi (yalnızca denetim) |
 | 9 | Belirsizlik aralıkları ve kapsama |
-| 10 | Ekim 2026 – Eylül 2027 tahmini |
+| 10 | {{BAS_TR}} – {{SON_TR}} tahmini (kesim sonrası 12 ay) |
 | 11 | Grafikler ve Türkçe rapor |
 | 12 | Araştırma vs. üretim lisansı ayrımı, çıktıların indirilmesi |
 
 ## Yöntemin değişmeyen kuralları
 
-* **Seçim yalnızca geliştirme skoruyla yapılır.** Nihai holdout (Eyl 2024 – Eyl 2026)
+* **Seçim yalnızca geliştirme skoruyla yapılır.** Nihai holdout ({{HOLDOUT_TR}}, {{HOLDOUT_N}} ay)
   yalnızca performansı denetler; test kazananına bakılarak seçim değiştirilmez.
 * Seçim skoru sonuçlar görülmeden sabitlenmiştir:
   `S = 0,60·MAE_yılsonu + 0,30·MAE_6ay + 0,10·MAE_12ay` (yüzde puan).
@@ -259,10 +305,13 @@ TIMESFM_CALISTIR = True  #@param {type:"boolean"}
 TIMESFM_CTX = [512, 1024]
 TIMESFM_SEPET_VARYANTI = True #@param {type:"boolean"}
 
-VERI_KESIMI = "2026-09" #@param {type:"string"}
+VERI_KESIMI = "" #@param {type:"string"}
+# Boş = kaynaktaki EN SON yayımlanmış ay (otomatik). Geçmiş bir kesimle yeniden
+# üretmek için "YYYY-AA" girin (ör. "2026-09").
 UFUK = 12
 
-print(f"Hızlı mod: {HIZLI_MOD} · TimesFM: {TIMESFM_CALISTIR} · kesim: {VERI_KESIMI}")
+print(f"Hızlı mod: {HIZLI_MOD} · TimesFM: {TIMESFM_CALISTIR} · "
+      f"kesim: {VERI_KESIMI or 'otomatik (en son yayımlanan ay)'}")
 """)
 
 code(r"""
@@ -350,7 +399,8 @@ warnings.filterwarnings("ignore")
 
 from src.config import load_config, out_dir
 cfg = load_config()
-cfg["data"]["cutoff"] = VERI_KESIMI
+cfg["data"]["cutoff"] = VERI_KESIMI.strip() or "auto"   # gerçek ay veri indirilince çözülür
+cfg["split"]["holdout_end"] = "auto"                     # nihai test kesime kadar uzanır
 cfg["horizon"] = UFUK
 cfg["timesfm"]["enabled"] = bool(TIMESFM_CALISTIR)
 cfg["timesfm"]["context_lengths"] = list(TIMESFM_CTX)
@@ -399,6 +449,23 @@ if bundle.api_openapi_endpoints:
 for s in bundle.sources:
     if s.status != "ok":
         print(f"⚠️  ERİŞİLEMEDİ [{s.name}] {s.url}\n     {s.detail[:200]}")
+
+# Çözülen kesim: bundan sonraki tüm hücreler bu aya göre çalışır
+VERI_KESIMI = cfg["data"]["cutoff"]
+_k = pd.Period(VERI_KESIMI, freq="M")
+_AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos",
+       "Eylül","Ekim","Kasım","Aralık"]
+ay_tr = lambda p: f"{_AY[p.month-1]} {p.year}"
+_son = bundle.monthly.iloc[-1]
+_ho0 = pd.Period(cfg["split"]["holdout_start_origin"], freq="M")
+_hoS = pd.Period(cfg["split"]["holdout_end"], freq="M")
+from IPython.display import Markdown, display
+display(Markdown(
+    f"**Veri kesimi: {ay_tr(_k)}** · tahmin dönemi **{ay_tr(_k+1)} – {ay_tr(_k+UFUK)}**  \n"
+    f"Son ay: aylık %{_son['aylikYuzde']:.4f} · YTD %{_son['yilBasindanYuzde']:.4f} · "
+    f"yıllık %{_son['yillikYuzde']:.4f}  \n"
+    f"Nihai holdout: {ay_tr(_ho0+1)} – {ay_tr(_hoS)} ({(_hoS - _ho0).n} ay) · "
+    f"geliştirme sınırı {cfg['split']['dev_end']} (değişmez)"))
 bundle.monthly.tail(6)
 """)
 
@@ -806,11 +873,11 @@ md(r"""
 ---
 ## 8. Nihai holdout testi
 
-Ağustos 2024 başlangıcından itibaren ay ay ilerlenir. Önceki test ayları sonraki
+Ağustos 2024 başlangıcından veri kesimine kadar ay ay ilerlenir. Önceki test ayları sonraki
 başlangıçların eğitiminde kullanılabilir; **ancak test skorlarına bakılarak ayar
 veya model seçimi değiştirilemez.**
 
-> 24 aylık testte yalnızca **iki tamamlanmış yılsonu** bulunur. Yılsonu üstünlüğü
+> {{HOLDOUT_N}} aylık testte ({{HOLDOUT_TR}}) yalnızca **iki tamamlanmış yılsonu** bulunur. Yılsonu üstünlüğü
 > bu testle yüksek kesinlikle kanıtlanamaz.
 """)
 
@@ -890,7 +957,7 @@ ax.grid(alpha=.3); plt.tight_layout(); plt.show()
 sr = pd.Series(sd).rank().to_frame("gelistirme_sira").join(
      pd.Series(st).rank().to_frame("test_sira")).dropna()
 print("Sıralama korelasyonu (Spearman):", round(sr.corr(method='spearman').iloc[0,1], 3))
-print("Düşük korelasyon, tek bir 24 aylık pencerede sıralamanın ne kadar "
+print(f"Düşük korelasyon, tek bir {(t_end - t_o0).n} aylık pencerede sıralamanın ne kadar "
       "oynak olabildiğini gösterir — seçim yine de değiştirilmez.")
 """)
 
@@ -954,7 +1021,7 @@ print("Yüksek kapsama + çok geniş aralık = iyi kalibrasyon DEĞİL, aşırı
 # ---------------------------------------------------------------- 10. tahmin
 md(r"""
 ---
-## 10. Nihai tahmin: Ekim 2026 – Eylül 2027
+## 10. Nihai tahmin: {{BAS_TR}} – {{SON_TR}}
 
 Geliştirmede seçilmiş yapılandırma, veri kesimine kadar yeniden eğitilir.
 **Seçilmiş eğitim penceresi korunur** (son 60 ay kazandıysa tüm geçmişe geçilmez).
@@ -984,6 +1051,26 @@ preds = {rw["target"]: rw["pred"] for _, rw in BT.predicted_frame(
 preds["yearend"] = float(ozetler[ozetler["olcu"].str.contains("yılsonu")]["deger_pct"].iloc[0])
 iv = CAL.forward_intervals(birlesik, kaz, cfg, preds, cutoff)
 
+# Yılsonu aralığı: geçmiş yılsonu hataları Haziran/Ağustos/Ekim başlangıçlarından
+# (2-6 ay kala) gelir. Kesimden sonra yalnızca 1 ay kalıyorsa (Kasım kesimi) bu
+# hatalar belirsizliği abartır. O durumda yılsonu = (1+YTD)·(1+Aralık) − 1
+# özdeşliği kullanılır: Aralık ayının conformal aralığı resmî YTD ile tam olarak
+# yılsonu ölçeğine taşınır (yaklaşım değil, birebir dönüşüm).
+_kalan = 12 - cutoff.month
+if _kalan == 1 and "m1" in set(iv["target"]) and "yearend" in set(iv["target"]):
+    _f = 1 + float(bundle.monthly.loc[cutoff, "yilBasindanYuzde"]) / 100
+    _m1 = iv.set_index("target").loc["m1"]
+    _ye = iv["target"] == "yearend"
+    iv.loc[_ye, "n_cal"] = int(_m1["n_cal"])
+    for lv in (80, 95):
+        for uc in ("lo", "hi"):
+            v = _m1[f"{uc}{lv}"]
+            iv.loc[_ye, f"{uc}{lv}"] = (_f * (1 + v/100) - 1) * 100 if pd.notna(v) else np.nan
+        iv.loc[_ye, f"yontem{lv}"] = "Aralık aylık conformal aralığı × (1+YTD) — tam dönüşüm"
+elif _kalan > 0 and cutoff.month not in tuple(cfg["targets"]["yearend_origin_months"]):
+    print(f"Not: yılsonu aralığı Haziran/Ağustos/Ekim başlangıçlarının hatalarından "
+          f"kalibre edildi; kesimden yılsonuna {_kalan} ay kaldığı için yaklaşıktır.")
+
 ivm = iv.set_index("target")
 for i in range(H):
     k=f"m{i+1}"
@@ -1006,7 +1093,8 @@ display(iv[iv["target"].isin(["yearend","c6","c12"])]
         [["target","pred","n_cal","lo80","hi80","lo95","hi95","yontem95"]])
 print("\n'Gelecek 6 ayın bileşik enflasyonu', '6 ay sonra yıllık enflasyon' ve "
       "'takvim yarıyılı enflasyonu' FARKLI büyüklüklerdir.\n"
-      f"{cutoff} sonrasından bakıldığında yılsonu hedefi 4 ay sonrasıdır.")
+      f"{cutoff} sonrasından bakıldığında yılsonu hedefi {12 - cutoff.month} ay sonrasıdır"
+      + (" (kesim Aralık: yılsonu tamamen gerçekleşmiştir)." if cutoff.month == 12 else "."))
 """)
 
 code(r"""
@@ -1271,7 +1359,7 @@ seçildi, seçim donduruldu ve ancak ondan sonra nihai holdout açıldı.
 * Geçmiş veri sürümleri (vintage) bulunmadığından bu, *son veri sürümüyle geriye
   dönük test*tir; o tarihte yapılmış canlı tahmin değildir. TimesFM'in ön
   eğitiminde bu değerlendirme dönemlerinin bulunup bulunmadığı doğrulanamamaktadır.
-* 24 aylık nihai testte yalnızca **iki tamamlanmış yılsonu** vardır; yılsonu
+* {{HOLDOUT_N}} aylık nihai testte ({{HOLDOUT_TR}}) yalnızca **iki tamamlanmış yılsonu** vardır; yılsonu
   üstünlüğü yüksek kesinlikle kanıtlanamaz.
 * Birleşim üyeleri geliştirme skorlarına bakılarak seçildiği için birleşimin
   *geliştirme* skoru bu açıdan iyimserdir; üyeler nihai testten önce dondurulmuştur.

@@ -20,7 +20,7 @@ data:
   upstream_monthly_url: "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/docs/data/tufe.json"
   upstream_items_url: "https://raw.githubusercontent.com/RYucel/kktc_tufe/main/GRETL_TUFE.csv"
   raw_dir: "data/raw"
-  cutoff: "2026-11"          # veri kesimi (dahil)
+  cutoff: "2026-11"          # veri kesimi (dahil); "auto" = kaynaktaki en son yayımlanan ay
   page_limit: 1000
   timeout_sec: 60
   # Doğrulama toleransları (yüzde puan)
@@ -35,13 +35,13 @@ data:
     last_ytd: 29.8946
     last_yillik: 34.2924
     items_first: "2015-01"
-    items_last: "2026-10"      # sepet bülteni bir ay geriden geliyor
-    items_n_months: 142
+    items_last: "2026-11"
+    items_n_months: 143
 
 split:
   dev_end: "2024-08"         # geliştirme doğrulamasında hedefler bu aya kadar tamamlanmış olmalı
   holdout_start_origin: "2024-08"   # nihai testin ilk tahmin başlangıcı
-  holdout_end: "2026-11"     # nihai testte puanlanan son hedef ayı
+  holdout_end: "2026-11"     # nihai testte puanlanan son hedef ayı ("auto" = veri kesimi)
   dev_origin_start: "2015-01"
   subperiods:
     - {name: "2015-2020", start: "2015-01", end: "2020-12"}

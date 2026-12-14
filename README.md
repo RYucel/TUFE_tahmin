@@ -5,8 +5,10 @@ KKTC Tüketici Fiyat Endeksi (TÜFE) verisini kullanarak aday tahmin modellerini
 bir kuralla seçen ve seçilen yapılandırmayla gelecek 12 ayı tahmin eden,
 tekrarlanabilir bir Python uygulaması.
 
-Bu çalışma için **veri kesimi Kasım 2026**, **tahmin dönemi Aralık 2026 –
-Kasım 2027**'dir.
+Bu çalışma için **veri kesimi Kasım 2026** (son yayımlanan bülten), **tahmin
+dönemi Aralık 2026 – Kasım 2027**'dir. `config.yaml`'da `data.cutoff: "auto"`
+ya da Colab defterinde `VERI_KESIMI` boş bırakılırsa kaynaktaki en son
+yayımlanmış ay otomatik kullanılır; nihai test de o aya kadar uzar.
 
 ---
 
@@ -99,8 +101,7 @@ tablosuna ve rapora **açıkça** yazılır. Kaynak sessizce değiştirilmez.
 Kapsam (bu çalışmada doğrulanmıştır):
 
 * Ana seri: **Mart 1977 – Kasım 2026, 597 aylık kayıt**
-* Sepet madde fiyatları: **Ocak 2015 – Ekim 2026, 520 kalem × 142 ay**
-  (sepet bülteni ana seriden bir ay geriden gelir)
+* Sepet madde fiyatları: **Ocak 2015 – Kasım 2026, 520 kalem × 143 ay**
 * Kasım 2026: aylık %0,2894 · YTD %29,8946 · yıllık %34,2924
 
 ## Birim sözleşmesi

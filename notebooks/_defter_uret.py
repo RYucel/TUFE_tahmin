@@ -384,9 +384,20 @@ if not ROOT.exists():
     subprocess.run(f"git clone -q --branch {REPO_BRANCH} --depth 1 {REPO_URL} {ROOT}",
                    shell=True, check=True)
 else:
-    subprocess.run(f"git -C {ROOT} pull -q", shell=True)
+    # Önceki çalıştırmadan kalan klasör: dalın en son hâline ZORLA eşitlenir.
+    # (`git pull` burada sessizce başarısız olabiliyordu: veri hücresi depoda
+    #  izlenen data/raw dosyalarını yeniden yazdığı için yerel değişiklik oluşur.)
+    for komut in (f"git -C {ROOT} fetch -q --depth 1 origin {REPO_BRANCH}",
+                  f"git -C {ROOT} reset -q --hard FETCH_HEAD",
+                  f"git -C {ROOT} clean -q -fd -e artifacts"):
+        subprocess.run(komut, shell=True, check=True)
 os.chdir(ROOT)
-sys.path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+# Çekirdek açık kaldıysa eski `src` modülleri bellekte durur; yeni kodun
+# kullanılması için önbellekten atılır.
+for _m in [m for m in list(sys.modules) if m == "src" or m.startswith("src.")]:
+    del sys.modules[_m]
 print("HEAD:", subprocess.run("git rev-parse --short HEAD", shell=True,
                               capture_output=True, text=True).stdout.strip())
 print(sorted(p.name for p in (ROOT/'src').iterdir()))
